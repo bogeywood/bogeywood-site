@@ -1,14 +1,15 @@
 // Draws the Bogeywood Studios pixel art and writes it to img/.
 // Plain Node, no packages: `node tools/make-art.mjs` (run from the site folder).
 //
-//   img/emblem.svg         the 32 x 32 studio emblem (an oak in a gold ring, a small friendly ghost: the "bogey" of the wood)
+//   img/emblem.svg         the 32 x 32 studio emblem (v2: Bogey the dog beside an oak). Not written here: it is the
+//                          source the PNG icons below are made from.
 //   img/wordmark.svg       "BOGEYWOOD" / "STUDIOS" in a 5 x 7 pixel font
 //   img/favicon-32.png     browser tab icon
 //   img/apple-touch-icon.png  180 x 180 home-screen icon (opaque)
 //
 // Colours come from the Heartlands palette (the game's src/theme/colors.ts).
 
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const C = {
@@ -32,66 +33,13 @@ const C = {
 };
 
 // ---------------------------------------------------------------- emblem (32 x 32)
+// v2 (2026-12-13): the emblem is no longer drawn here. img/emblem.svg (Bogey the dog beside the oak) is the source:
+// it is read back as a 32 x 32 grid (one <rect> per run) and the PNG icons are made from it.
 const N = 32;
 const px = Array.from({ length: N }, () => Array(N).fill(null));
-const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < N && y < N) px[y][x] = c; };
-const get = (x, y) => (x >= 0 && y >= 0 && x < N && y < N ? px[y][x] : null);
-const cx = 15.5, cy = 15.5;
-const dist = (x, y) => Math.hypot(x - cx, y - cy);
-
-// Disc: outline, gold ring (darker on the lower right), night sky, grass.
-for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-  const d = dist(x, y);
-  if (d > 15.6) continue;
-  if (d > 14.6) set(x, y, C.outline);
-  else if (d > 13.0) set(x, y, x + y > 32 ? C.goldDeep : C.gold);
-  else if (d > 12.2) set(x, y, C.outline);
-  else if (y >= 24) set(x, y, y === 24 ? C.grass : C.grassDark);
-  else set(x, y, y < 12 ? C.skyTop : C.sky);
-}
-const inside = (x, y) => dist(x, y) <= 12.2;
-// A few fireflies in the sky.
-for (const [x, y] of [[7, 10], [24, 8], [9, 18], [26, 17], [20, 5]]) if (inside(x, y)) set(x, y, C.goldBright);
-
-// Trunk with roots.
-for (let y = 16; y <= 24; y++) for (let x = 14; x <= 17; x++) set(x, y, x === 17 ? C.trunkDark : C.trunk);
-set(13, 24, C.trunk); set(18, 24, C.trunkDark); set(12, 24, C.trunkDark); set(19, 24, C.trunkDark);
-set(15, 19, C.trunkDark); set(16, 21, C.trunkDark); // bark knots
-
-// Canopy: overlapping circles, lit from the top left, outlined in dark leaf.
-const blobs = [[15.5, 9.5, 5.2], [10, 12.5, 3.6], [21, 12.5, 3.6], [11.8, 7, 3.1], [19.2, 7, 3.1], [15.5, 13.2, 3.6], [15.5, 4.8, 2.6]];
-const inCanopy = (x, y) => inside(x, y) && blobs.some(([bx, by, r]) => Math.hypot(x - bx, y - by) <= r);
-const canopy = [];
-for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (inCanopy(x, y)) canopy.push([x, y]);
-for (const [x, y] of canopy) {
-  const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !inCanopy(x + dx, y + dy));
-  const lit = (x - 15.5) + (y - 10) < -4;
-  const shade = (x - 15.5) + (y - 10) > 5 || !inCanopy(x, y + 2);
-  set(x, y, edge ? C.outline : lit ? C.leafLight : shade ? C.leafDark : C.leaf);
-}
-// Leaf texture: a few light and dark flecks.
-for (const [x, y] of [[13, 9], [17, 11], [11, 13], [20, 12], [15, 13], [18, 8]]) if (inCanopy(x, y) && get(x, y) !== C.leafDark) set(x, y, x + y < 24 ? C.leaf : C.leafLight);
-for (const [x, y] of [[12, 15], [19, 15], [16, 15]]) if (inCanopy(x, y)) set(x, y, C.leafDark);
-
-// The friendly ghost, peeking out from behind the trunk on the right.
-const ghost = [
-  '..WWW.',
-  '.WWWWw',
-  'WEWWEw',
-  'WWWWWw',
-  'WWOWWw',
-  'WWWWWw',
-  'W.WW.w',
-];
-ghost.forEach((row, j) => [...row].forEach((ch, i) => {
-  const c = { W: C.ghost, w: C.ghostShade, E: C.eye, O: C.ghostShade }[ch];
-  if (c) set(19 + i, 17 + j, c);
-}));
-// Outline the ghost so it reads on the grass and the canopy.
-const isGhost = (x, y) => x >= 19 && x <= 24 && y >= 17 && y <= 23 && ghost[y - 17][x - 19] !== '.';
-for (let y = 16; y <= 24; y++) for (let x = 18; x <= 25; x++) {
-  if (isGhost(x, y) || !inside(x, y)) continue;
-  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isGhost(x + dx, y + dy))) set(x, y, C.outline);
+for (const m of readFileSync('img/emblem.svg', 'utf8').matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" fill="(#[0-9A-Fa-f]{6})"\/>/g)) {
+  const [x, y, w, h] = m.slice(1, 5).map(Number);
+  for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i < N && j < N) px[j][i] = m[5];
 }
 
 // ---------------------------------------------------------------- 5 x 7 pixel font
@@ -191,9 +139,8 @@ function pngRect(grid, w, h, scale) {
 
 mkdirSync('img', { recursive: true });
 writeFileSync('img/wordmark.png', pngRect(wm, WW, WH, 8));
-writeFileSync('img/emblem.svg', svgFromGrid(px, N, N, 'Bogeywood Studios emblem: an oak tree with a friendly ghost'));
 writeFileSync('img/wordmark.svg', svgFromGrid(wm, WW, WH, 'Bogeywood Studios'));
 writeFileSync('img/favicon-32.png', png(px, N, N, 1, 32, null));
 writeFileSync('img/apple-touch-icon.png', png(px, N, N, 5, 180, C.skyTop)); // 160 px emblem on a 180 px opaque tile
 writeFileSync('img/emblem-512.png', png(px, N, N, 16, 512, null));
-console.log('wrote img/emblem.svg, img/wordmark.svg, img/favicon-32.png, img/apple-touch-icon.png, img/emblem-512.png');
+console.log('wrote img/wordmark.svg, img/favicon-32.png, img/apple-touch-icon.png, img/emblem-512.png');
