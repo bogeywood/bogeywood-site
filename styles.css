@@ -1,0 +1,103 @@
+/* Bogeywood Studios: one stylesheet, no web fonts, no external requests.
+   Colours from the Heartlands palette (the game's src/theme/colors.ts). */
+:root {
+  --bg: #101b2b;
+  --bg-deep: #0b1420;
+  --card: #1e3046;
+  --card-border: #2d4561;
+  --gold: #e5bd68;
+  --gold-bright: #f5c445;
+  --green: #52bf92;
+  --mint: #6fd49a;
+  --text: #f4f6fa;
+  --text-2: #9caec4;
+  --muted: #8799b1;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--gold-bright); text-underline-offset: 3px; }
+a:hover { color: var(--gold); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; border-radius: 4px; }
+
+img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--card); padding: .5rem 1rem; z-index: 10; }
+
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Header */
+.site-header { background: var(--bg-deep); border-bottom: 1px solid var(--card-border); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; flex-wrap: wrap; padding-top: .5rem; padding-bottom: .5rem; }
+.brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
+.brand img.emblem { width: 48px; height: 48px; }
+.brand img.wordmark { height: 30px; width: auto; }
+.nav { display: flex; gap: .25rem; flex-wrap: wrap; }
+.nav a { display: inline-block; padding: .6rem .8rem; min-height: 44px; color: var(--text-2); text-decoration: none; border-radius: 10px; font-weight: 600; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--text); background: var(--card); }
+
+/* Hero */
+.hero { text-align: center; padding: 3.5rem 0 2.5rem; }
+.hero img.emblem { width: 160px; height: 160px; }
+.hero h1 { margin: 1.25rem 0 .5rem; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.2; }
+.hero p { margin: 0 auto; max-width: 36rem; color: var(--text-2); font-size: 1.1rem; }
+
+/* Sections and cards */
+main { padding-bottom: 3rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 1rem; }
+.eyebrow { color: var(--gold); font-size: .75rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 .25rem; }
+
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 1.5rem; }
+
+.game { display: grid; grid-template-columns: 120px 1fr; gap: 1.5rem; align-items: start; }
+.game img.icon { width: 120px; height: 120px; border-radius: 26px; }
+.game h3 { margin: 0; font-size: 1.6rem; }
+.game .subtitle { color: var(--mint); font-weight: 700; margin: .1rem 0 .75rem; }
+.game p { margin: 0 0 .75rem; color: var(--text-2); }
+.badge { display: inline-block; background: rgba(229, 189, 104, .14); color: var(--gold-bright); border: 1px solid var(--gold); border-radius: 999px; padding: .2rem .75rem; font-size: .85rem; font-weight: 700; }
+.features { list-style: none; padding: 0; margin: .5rem 0 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.features li { background: var(--bg); border: 1px solid var(--card-border); border-radius: 999px; padding: .2rem .75rem; font-size: .85rem; color: var(--text); }
+.links { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+@media (max-width: 560px) {
+  .game { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  .features, .links { justify-content: center; }
+  .brand img.wordmark { height: 24px; }
+}
+
+/* Long text pages */
+.doc h1 { font-size: clamp(1.7rem, 5vw, 2.2rem); margin: 2.5rem 0 .25rem; }
+.doc .updated { color: var(--muted); margin: 0 0 2rem; }
+.doc h2 { margin-top: 2rem; }
+.doc li { margin: .35rem 0; }
+.doc .card { margin: 1.5rem 0; }
+
+.faq details { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); margin: .75rem 0; }
+.faq summary { cursor: pointer; padding: 1rem 1.25rem; min-height: 44px; font-weight: 700; }
+.faq details > div { padding: 0 1.25rem 1rem; color: var(--text-2); }
+.faq details p { margin: .5rem 0; }
+
+.email { font-size: 1.25rem; font-weight: 800; word-break: break-all; }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--card-border); background: var(--bg-deep); color: var(--muted); font-size: .9rem; }
+.site-footer .wrap { padding-top: 1.5rem; padding-bottom: 2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.site-footer a { color: var(--text-2); }
+.site-footer nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav a, .links a { transition: background-color .15s, color .15s; }
+}
