@@ -62,6 +62,7 @@ h2 { font-size: 1.4rem; margin: 2.5rem 0 1rem; }
 .card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 1.5rem; }
 
 .game { display: grid; grid-template-columns: 120px 1fr; gap: 1.5rem; align-items: start; }
+.game + .game { margin-top: 1.25rem; }
 .game img.icon { width: 120px; height: 120px; border-radius: 26px; }
 .game h3 { margin: 0; font-size: 1.6rem; }
 .game .subtitle { color: var(--mint); font-weight: 700; margin: .1rem 0 .75rem; }
